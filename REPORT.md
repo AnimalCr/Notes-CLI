@@ -247,8 +247,8 @@ python -m cProfile -s cumulative main.py -i data/notes.json --mode process
 
 | Функция | 1000 вызовов (сек) | Один вызов (мс) |
 |---|:---:|:---:|
-| [create_tag_filter] | 0.000257 | 0.000257 |
-| [create_keyword_search] | 0.000277 | 0.000277 |
+| create_tag_filter | 0.000257 | 0.000257 |
+| create_keyword_search | 0.000277 | 0.000277 |
 
 ### 5.3. Сравнение режимов работы
 
