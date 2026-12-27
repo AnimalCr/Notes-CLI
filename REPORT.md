@@ -299,7 +299,18 @@ python main.py -i data/notes.json -o data/output.json --mode process --verbose
 ## Приложение Б. Пример содержимого `data/app.log`
 
 ```text
-[вставьте 6–10 строк реального лога из data/app.log]
+2026-12-27 17:28:16 | ERROR    | notes_cli | Входной файл не найден: C:\Users\User\AppData\Local\Temp\pytest-of-User\pytest-10\test_cli_missing_file_returns_0\missing.json
+2026-12-27 17:28:16 | ERROR    | notes_cli | Ошибка формата данных: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+2026-12-27 17:28:16 | INFO     | notes_cli | Загружено заметок: 1
+2026-12-27 17:28:16 | DEBUG    | notes_cli | Вызов NotePipeline.process
+2026-12-27 17:28:16 | DEBUG    | notes_cli | NotePipeline.process выполнен за 0.007 мс
+2026-12-27 17:28:16 | DEBUG    | notes_cli | Завершён NotePipeline.process
+2026-12-27 17:28:16 | INFO     | notes_cli | Режим 'analyze' завершён. Результат: C:\Users\User\AppData\Local\Temp\pytest-of-User\pytest-10\test_cli_modes_end_to_end0\out.json
+2026-12-27 17:28:32 | INFO     | notes_cli | Загружено заметок: 3
+2026-12-27 17:28:32 | DEBUG    | notes_cli | Вызов NotePipeline.process
+2026-12-27 17:28:32 | DEBUG    | notes_cli | NotePipeline.process выполнен за 0.011 мс
+2026-12-27 17:28:32 | DEBUG    | notes_cli | Завершён NotePipeline.process
+2026-12-27 17:28:32 | INFO     | notes_cli | Режим 'process' завершён. Результат: data\output.json data/app.log
 ```
 
 ## Приложение В. История коммитов
