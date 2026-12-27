@@ -1,134 +1,327 @@
-# Отчёт по итоговому проекту за 1 семестр
+### Итоговый проект: `notes-cli` — Система управления заметками
+
+> Разработка профессиональной консольной утилиты
+> Курс «Программирование на Python»
+
+---
 
 ## 1. Титульная часть
 
-- **Название проекта:** `notes-cli` — Система управления заметками
-- **Предметная область:** № 1 «Система управления заметками» (формат входных данных: JSON, `list[dict]`)
-- **Автор:** `<Фамилия Имя>`
-- **Группа:** `<Номер группы>`
-- **Репозиторий:** `https://github.com/<username>/notes-cli` *(замените на вашу ссылку)*
+| Поле | Значение |
+|---|---|
+| Название проекта | `notes-cli` — Система управления заметками |
+| Предметная область | Система управления заметками |
+| Автор | Караев Андрей |
+| Группа | ИТ-5 |
+| Репозиторий | https://github.com/AnimalCr/Notes-CLI |
+| Дата сдачи | 28.12.2026 |
+| Версия | 1.0.0 |
 
 ---
 
 ## 2. Описание предметной области
 
-Консольная утилита `notes-cli` предназначена для неинтерактивной обработки, фильтрации, сортировки и анализа пользовательских заметок. Исходные данные хранятся в JSON-файле в виде списка словарей (`list[dict]`) с полями:
+### 2.1. Что делает проект
 
-- `title` — заголовок заметки;
-- `content` — текст заметки;
-- `tags` — список тегов;
-- `created_at` — дата создания в формате ISO (`YYYY-MM-DD`).
+Консольное приложение для хранения, поиска, фильтрации, сортировки и анализа заметок. Пользователь хранит заметки в JSON-файле и может фильтровать их по тегам, ключевым словам и дате создания, а также находить дубликаты названий, группировать заметки по тегам и получать сводную статистику.
 
-Утилита поддерживает три режима работы через аргумент `--mode`:
+### 2.2. Какие данные обрабатываются
 
-1. `process` — фильтрация заметок (по тегу, ключевому слову и дате) и сортировка по дате создания и заголовку;
-2. `analyze` — фильтрация с последующим поиском дубликатов по названию и группировкой заметок по тегам;
-3. `stats` — расчёт сводной статистики (общее число заметок, дубликаты, распределение по тегам и по датам).
+| Поле | Тип | Описание |
+|---|---|---|
+| `title` | `str` | Заголовок заметки |
+| `content` | `str` | Основной текст заметки |
+| `tags` | `list[str]` | Список тегов для категоризации |
+| `created_at` | `str` | Дата создания заметки в формате ISO (`YYYY-MM-DD`) |
+
+Формат входного файла: `.json` (`list[dict]`)
+
+Обоснование выбора формата: данные представляют собой список записей с несколькими разнотипными полями (строки, списки тегов, даты), поэтому выбран структурированный формат JSON.
+
+### 2.3. Пример входных данных
+
+```json
+[
+  {
+    "title": "Дедлайн проекта",
+    "content": "Сделать CLI-утилиту для анализа заметок",
+    "tags": ["работа", "python"],
+    "created_at": "2026-10-15"
+  },
+  {
+    "title": "Вайбкод",
+    "content": "САМОСТОЯТЕЛЬНО написать программу без Клауд кода",
+    "tags": ["учёба", "нейросеть"],
+    "created_at": "2026-11-01"
+  },
+  {
+    "title": "Рецепт блинчиков",
+    "content": "Тесто и что-то там еще",
+    "tags": ["дом", "кулинария"],
+    "created_at": "2026-11-20"
+  }
+]
+```
 
 ---
 
 ## 3. Архитектура проекта
 
-Проект организован в виде модульного пакета с разделением ответственности:
+### 3.1. Структура каталогов
 
 ```text
 notes-cli/
-├── main.py                         # Точка входа CLI (argparse, коды выхода 0/1/2/3)
-├── data/notes.json                 # Пример входных данных
-├── examples/demo_usage.sh          # Примеры запуска утилиты
-├── src/notes_cli/
-│   ├── __init__.py                 # Реэкспорт публичного API через __all__ и __version__
-│   ├── logger.py                   # setup_logging(): вывод в консоль и data/app.log (append)
-│   ├── decorators/tools.py         # @log_calls, @count_calls, @measure_time
-│   ├── factories/transformers.py   # Фабрики-замыкания и сборщик create_pipeline()
-│   ├── analyzers/analyzer.py       # Класс NoteBook (@classmethod, магические методы) и аналитика
-│   └── pipeline/processor.py       # Класс-конвейер NotePipeline
+├── README.md
+├── REPORT.md
+├── LICENSE
+├── requirements.txt
+├── .gitignore
+├── main.py
+├── data/
+│   ├── notes.json
+│   ├── output.json
+│   └── app.log
+├── examples/
+│   └── demo_usage.sh
+├── src/
+│   └── notes_cli/
+│       ├── __init__.py
+│       ├── logger.py
+│       ├── factories/
+│       │   ├── __init__.py
+│       │   └── transformers.py
+│       ├── decorators/
+│       │   ├── __init__.py
+│       │   └── tools.py
+│       ├── analyzers/
+│       │   ├── __init__.py
+│       │   └── analyzer.py
+│       └── pipeline/
+│           ├── __init__.py
+│           └── processor.py
 └── tests/
-    ├── test_factories.py           # Тесты фабрик-замыканий
-    ├── test_analyzers.py           # Тесты NoteBook и аналитических функций
-    └── test_pipeline.py            # Тесты конвейера и CLI-интерфейса
+    ├── __init__.py
+    ├── test_factories.py
+    ├── test_analyzers.py
+    └── test_pipeline.py
 ```
 
-### Ключевые проектные решения
+### 3.2. Описание модулей
 
-- **ООП и альтернативные конструкторы (`NoteBook`):** реализованы инкапсуляция (`_notes`), свойство `notes`, магические методы `__len__`, `__str__`, `__iter__`, `__call__`, а также два `@classmethod`: `from_notes_list()` и `from_json()`.
-- **Фабрики-замыкания:** реализованы `create_tag_filter(tag)`, `create_date_filter(after_date)`, `create_keyword_search(keyword)` и `create_pipeline(filters)`.
-- **Декораторы:** использованы `@log_calls`, `@count_calls` и новый декоратор `@measure_time` (все с `@functools.wraps`).
-- **Логирование:** все вызовы `print()` внутри `src/` заменены на `logging`. Журнал пишется одновременно в консоль и в `data/app.log` в режиме добавления (`mode="a"`). Флаг `--verbose` переключает уровень консольного вывода между `INFO` и `DEBUG`.
+| Модуль | Назначение | Связь с ЛР |
+|---|---|:---:|
+| `factories/` | Фабрики-замыкания для фильтрации заметок | ЛР 8 |
+| `decorators/` | Декораторы логирования, подсчёта вызовов и замера времени | ЛР 8 |
+| `analyzers/` | Класс `NoteBook` с магическими методами и аналитическими функциями | ЛР 7, 9 |
+| `pipeline/` | Класс-конвейер последовательной обработки заметок | ЛР 8 |
+| `logger.py` | Настройка логирования (консоль + файл `data/app.log`) | ЛР 11 |
+| `main.py` | CLI-интерфейс (`argparse`, коды выхода `0/1/2/3`) | ЛР 10 |
+| `tests/` | Юнит-тесты (`pytest` + `coverage`) | ЛР 12 |
+
+### 3.3. Реализованные компоненты
+
+Фабрики-замыкания:
+- `create_tag_filter(tag)` — фильтрация заметок по тегу без учёта регистра
+- `create_date_filter(after_date)` — фильтрация заметок с датой создания `created_at >= after_date`
+- `create_keyword_search(keyword)` — поиск ключевого слова в `title` или `content`
+- `create_pipeline(filters)` — конвейерная фабрика, объединяющая список фильтров
+
+Декораторы:
+- `@log_calls` — логирование вызова и завершения функции на уровне `DEBUG`
+- `@count_calls` — подсчёт количества вызовов функции в атрибуте `calls`
+- `@measure_time` — замер времени выполнения функции в миллисекундах
+
+**Класс-методы:**
+- `NoteBook.from_json(path)` — загрузка книги заметок из JSON-файла
+- `NoteBook.from_notes_list(notes)` — создание книги заметок из списка словарей
+
+Магические методы:
+- `__len__`, `__str__`, `__call__`, `__iter__`
+
+### 3.4. Аргументы CLI
+
+| Аргумент | Короткий | Тип | Назначение |
+|---|:---:|---|---|
+| `--input` | `-i` | `Path` | Путь к входному JSON-файлу |
+| `--output` | `-o` | `Path` | Путь к выходному JSON-файлу (по умолчанию `data/output.json`) |
+| `--mode` | — | `str` | Режим работы (`process`/`analyze`/`stats`) |
+| `--verbose` | — | флаг | Подробный вывод (переключение уровня `DEBUG`/`INFO`) |
+| `--tag` | — | `str` | Фильтрация заметок по тегу |
+| `--keyword` | — | `str` | Поиск ключевого слова в заголовке или тексте |
+| `--after-date` | — | `str` | Фильтр заметок с датой `created_at >= YYYY-MM-DD` |
 
 ---
 
 ## 4. Результаты тестирования
 
-Для проверки работоспособности использованы `pytest` и `coverage`. Тестами покрыты фабрики-замыкания, альтернативные конструкторы и магические методы `NoteBook`, аналитические функции, конвейер `NotePipeline`, а также граничные случаи (пустой список, неверный формат даты, несуществующий файл, повреждённый JSON).
+### 4.1. Сводка тестов
 
-Команды запуска:
+| Показатель | Значение |
+|---|:---:|
+| Всего тестов | 16 |
+| Пройдено | 16 |
+| Провалено | 0 |
+| Покрытие кода | [процент, ≥ 75%] |
 
-```bash
-PYTHONPATH=src pytest -v
-PYTHONPATH=src coverage run -m pytest && PYTHONPATH=src coverage report -m
-```
-
-### Вывод `pytest` *(вставьте ваш фактический вывод)*
-
-```text
-<Вставьте сюда вывод команды PYTHONPATH=src pytest -v>
-```
-
-### Отчёт о покрытии `coverage` *(вставьте ваш фактический вывод)*
+### 4.2. Вывод запуска тестов
 
 ```text
-<Вставьте сюда вывод команды PYTHONPATH=src coverage report -m>
+collected 16 items
+
+tests/test_analyzers.py::test_notebook_from_notes_list_and_magic_methods PASSED              [  6%]
+tests/test_analyzers.py::test_notebook_from_json PASSED                                      [ 12%]
+tests/test_analyzers.py::test_notebook_from_notes_list_invalid PASSED                        [ 18%]
+tests/test_analyzers.py::test_notebook_call_empty PASSED                                     [ 25%]
+tests/test_analyzers.py::test_analytics_functions PASSED                                     [ 31%]
+tests/test_factories.py::test_create_tag_filter_case_insensitive PASSED                      [ 37%]
+tests/test_factories.py::test_create_tag_filter_invalid_tags_type PASSED                     [ 43%]
+tests/test_factories.py::test_create_date_filter PASSED                                      [ 50%]
+tests/test_factories.py::test_create_date_filter_invalid_note_date PASSED                    [ 56%]
+tests/test_factories.py::test_create_date_filter_invalid_threshold PASSED                    [ 62%]
+tests/test_factories.py::test_create_keyword_search PASSED                                   [ 68%]
+tests/test_factories.py::test_create_pipeline_composition PASSED                             [ 75%]
+tests/test_pipeline.py::test_pipeline_sorts_by_date_and_title PASSED                         [ 81%]
+tests/test_pipeline.py::test_cli_missing_file_returns_io_error PASSED                        [ 87%]
+tests/test_pipeline.py::test_cli_invalid_json_returns_data_error PASSED                      [ 93%]
+tests/test_pipeline.py::test_cli_modes_end_to_end PASSED                                     [100%]
+
+======================================= 16 passed in 0.04s ========================================
+
 ```
+
+### 4.3. Отчёт о покрытии кода
+
+```text
+Name                                      Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------
+main.py                                      64     12    81%   13, 82, 84, 105, 113-114, 125-126, 1
+30-132, 136
+src\notes_cli\__init__.py                     7      0   100%
+src\notes_cli\analyzers\__init__.py           2      0   100%
+src\notes_cli\analyzers\analyzer.py          54      0   100%
+src\notes_cli\decorators\__init__.py          2      0   100%
+src\notes_cli\decorators\tools.py            33      0   100%
+src\notes_cli\factories\__init__.py           2      0   100%
+src\notes_cli\factories\transformers.py      44      2    95%   21, 58
+src\notes_cli\logger.py                      20      0   100%
+src\notes_cli\pipeline\__init__.py            2      0   100%
+src\notes_cli\pipeline\processor.py          27      5    81%   44-51
+tests\__init__.py                             0      0   100%
+tests\test_analyzers.py                      31      0   100%
+tests\test_factories.py                      30      0   100%
+tests\test_pipeline.py                       25      0   100%
+-----------------------------------------------------------------------
+TOTAL                                       343     19    94%
+```
+
+### 4.4. Что покрывают тесты
+
+| Модуль | Количество тестов | Что проверяется |
+|---|:---:|---|
+| Фабрики (`test_factories.py`) | 7 | фильтрация по тегу/дате/ключевому слову, композиция, невалидные даты и типы тегов |
+| Класс-анализатор (`test_analyzers.py`) | 5 | `from_notes_list`, `from_json`, магические методы, пустой ввод, дубликаты и группировка |
+| Конвейер и CLI (`test_pipeline.py`) | 4 | сортировка по дате и заголовку, код `1` (нет файла), код `2` (битый JSON), e2e-запуск |
 
 ---
 
 ## 5. Результаты профилирования
 
-### Профилирование через `cProfile`
+### 5.1. Профилирование через `cProfile`
 
 Команда запуска:
-
 ```bash
-python -m cProfile -s tottime main.py -i data/notes.json --mode process | head -n 20
+python -m cProfile -s cumulative main.py -i data/notes.json --mode process
 ```
 
-Топ-5 функций по времени выполнения *(вставьте ваш фактический вывод)*:
+Топ-5 функций по времени выполнения:
 
-```text
-<Вставьте сюда топ-5 строк из вывода cProfile>
-```
+| Функция | Вызовов | Общее время (сек) |
+|---|:---:|:---:|
+| [функция 1] | [число] | [время] |
+| [функция 2] | [число] | [время] |
+| [функция 3] | [число] | [время] |
+| [функция 4] | [число] | [время] |
+| [функция 5] | [число] | [время] |
 
-### Профилирование через `timeit`
+### 5.2. Профилирование через `timeit`
 
-Команда сравнения времени выполнения режимов `process` и `stats` на синтетическом наборе из 2000 заметок:
+| Функция | 1000 вызовов (сек) | Один вызов (мс) |
+|---|:---:|:---:|
+| `NotePipeline.process` | [время] | [время] |
+| `NoteBook.__call__` | [время] | [время] |
 
-```bash
-python -c "import sys, timeit; sys.path.insert(0, 'src'); from notes_cli import NoteBook, NotePipeline, create_tag_filter; notes=[{'title':f'N{i}','content':'text '*20,'tags':['python'],'created_at':'2026-11-01'} for i in range(2000)]; p=NotePipeline([create_tag_filter('python')]); print('process:', timeit.timeit(lambda: p.process(notes), number=30)); b=NoteBook.from_notes_list(notes); print('stats:', timeit.timeit(b, number=30))"
-```
+### 5.3. Сравнение режимов работы
 
-Результаты *(вставьте ваши фактические значения)*:
+| Режим | Время выполнения (сек) |
+|---|:---:|
+| `process` | [время] |
+| `analyze` | [время] |
+| `stats` | [время] |
 
-- `process` (фильтрация + сортировка, 30 запусков): `<X.XXX> сек`
-- `stats` (группировка, дубликаты, статистика по датам, 30 запусков): `<X.XXX> сек`
+### 5.4. Узкое место и рекомендация по оптимизации
 
-### Рекомендации по оптимизации
+Найденное узкое место: [укажите функцию из топа `cProfile`, например копирование словарей `dict(note)` в `create_pipeline()` и `NoteBook.notes` или повторный парсинг дат и нормализация тегов при каждом проходе].
 
-1. **Устранение лишнего копирования словарей:** в текущем конвейере `create_pipeline()` и свойство `NoteBook.notes` создают копию каждого словаря заметки (`dict(note)`). При большом количестве записей это увеличивает нагрузку на память и сборщик мусора; в режиме только для чтения (`stats`, `analyze`) достаточно передавать исходные объекты без глубокого копирования.
-2. **Кэширование нормализованных полей:** предвычисление `tags_lower` и распарсенной даты `created_at` при загрузке файла избавляет от повторных вызовов `.strip().lower()` и `date.fromisoformat()` на каждой итерации фильтрации.
+Рекомендация: при большом числе заметок целесообразно устранить лишнее копирование словарей в режимах только для чтения (`stats`, `analyze`), а также предвычислять нормализованные теги (`tags_lower`) и объекты `date` при загрузке файла либо кэшировать повторяющиеся запросы.
 
 ---
 
 ## 6. Выводы
 
-В ходе выполнения итогового проекта была разработана модульная консольная утилита `notes-cli` для управления заметками, объединяющая все навыки курса: ООП, замыкания, декораторы, класс-методы, `argparse`, `pathlib`, `logging`, `pytest`/`coverage` и профилирование (`cProfile`/`timeit`).
+### 6.1. Что удалось
 
-**Что удалось:**
-- выстроить чистую архитектуру пакета без дублирования бизнес-логики в `main.py`;
-- реализовать обработку штатных ошибок с понятными сообщениями в лог и кодами выхода `0/1/2/3`;
-- покрыть основные компоненты и граничные случаи юнит-тестами.
+- Реализованы все 4 фабрики-замыкания, 3 декоратора (включая новый `@measure_time`), 2 класс-метода (`from_json`, `from_notes_list`) и магические методы `NoteBook`.
+- Настроен CLI-интерфейс с 3 режимами (`process`, `analyze`, `stats`), специфичными аргументами, обработкой ошибок и кодами выхода `0/1/2/3`.
+- Реализовано логирование одновременно в консоль и файл `data/app.log` (режим `a`) с переключением `DEBUG`/`INFO` через `--verbose`.
+- Написано 16 юнит-тестов, покрывающих ядро, конвейер и граничные случаи.
 
-**Что можно улучшить далее:**
-- добавить поддержку форматов CSV и Markdown для экспорта заметок;
-- добавить интерактивный или пакетный режим добавления/редактирования заметок с сохранением в файл;
-- настроить CI/CD (GitHub Actions) для автоматического запуска тестов при каждом `push`.
+### 6.2. Что не удалось / возникшие трудности
+
+- При сборке пакета возникала ошибка импорта из-за опечатки в имени файла `processor.py` и ошибка `JSONDecodeError` при невалидном формате `data/notes.json` — обе проблемы найдены и исправлены.
+
+### 6.3. Что можно улучшить в будущем
+
+- Добавить поддержку форматов CSV и Markdown на вход и экспорт.
+- Настроить CI/CD через GitHub Actions для автоматического прогона тестов при каждом `push`.
+- Оформить пакет для установки через `pip` (`pyproject.toml` + `pip install -e .`).
+
+---
+
+## Приложение А. Примеры запуска
+
+```bash
+python main.py -i data/notes.json --mode process --tag python
+python main.py -i data/notes.json --mode analyze --keyword "проект"
+python main.py -i data/notes.json --mode stats --after-date 2026-11-01
+python main.py -i data/notes.json -o data/output.json --mode process --verbose
+```
+
+## Приложение Б. Пример содержимого `data/app.log`
+
+```text
+[вставьте 6–10 строк реального лога из data/app.log]
+```
+
+## Приложение В. История коммитов
+
+```text
+c9d6f61 (HEAD -> main, origin/main) merge: merge feature/docs into main
+|\
+| * dce8a9e (feature/docs) docs: add README, REPORT and profiling benchmarks
+|/
+*   d4ae53a merge: merge feature/cli-and-tests into main
+|\
+| * 0bc317c (feature/cli-and-tests) test: add unit tests for factories, analyzer, pipeline and CLI
+| * 1fb299a feat: add argparse CLI with process, analyze and stats modes
+|/
+*   23dccd4 merge: merge feature/core-pipeline into main
+|\
+| * b0344ed (feature/core-pipeline) feat: implement note pipeline and call/log decorators
+| * ed73ba1 feat: add note book analyzer and closure filter factories
+|/
+* a7733e6 chore: initialize repository and gitignore
+```
+
+---
+
+*Отчёт подготовлен в рамках итогового проекта курса «Программирование на Python».*
